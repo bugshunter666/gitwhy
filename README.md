@@ -49,16 +49,16 @@ file and the line number, so the next step is opening that file rather than gues
 ## Install
 
 ```
-pipx install gitwhy
+pipx install git+https://github.com/bugshunter666/gitwhy
 ```
 
 or:
 
 ```
-python3 -m pip install --user gitwhy
+python3 -m pip install --user git+https://github.com/bugshunter666/gitwhy
 ```
 
-Requires Python 3.8 or newer and git on your PATH.
+Written for Python 3.8 or newer (run here on 3.10), and needs git on your PATH.
 
 ## Use it
 
@@ -102,8 +102,8 @@ untracked or hidden, `3` the path does not exist.
   pattern itself, because git only reports the deciding rule. Simple patterns are exact;
   unusual patterns with `**` may be described less precisely, and the tool then shows the
   rule line without claiming it is the only match.
-- It needs git 2.25 or newer for `sparse-checkout list`. Older git still works for everything
-  else, and sparse checkout reports "unknown" instead.
+- It needs a git with `sparse-checkout list` (checked with git 2.34). Older git still works
+  for everything else, and sparse checkout reports "unknown" instead.
 - It does not explain filter or line-ending problems (`clean`/`smudge`, `core.autocrlf`).
   Those need the file's diff, not its ignore state.
 
