@@ -3,8 +3,10 @@
 Explain what git is doing with one path, and why.
 
 ```
-pipx install gitwhy
+pipx install git+https://github.com/bugshunter666/gitwhy
 ```
+
+A PyPI package is coming; until then install from the repository.
 
 ```
 $ gitwhy src/sub/notes.tmp
