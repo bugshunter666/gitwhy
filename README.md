@@ -6,25 +6,27 @@ Explain what git is doing with one path, and why.
 pipx install git+https://github.com/bugshunter666/gitwhy
 ```
 
-There is no PyPI package. Install from the repository. The name is unclaimed on PyPI, not ours.
+There is no PyPI package. The repository and its release are the only source; the name is
+unclaimed on PyPI, not ours.
 
 ```
-$ gitwhy src/sub/notes.tmp
 gitwhy 0.1.0
-  src/sub/notes.tmp  repo /home/ahmed/project
+  src/sub/notes.tmp  repo /tmp/demo2
 
 CAUSE
-  The .gitignore at /home/ahmed/project/src/.gitignore line 1 matches with pattern *.tmp,
-  so git skips this path.
+  The .gitignore at /tmp/demo2/src/.gitignore line 1 matches with pattern *.tmp, so git skips this path.
 
 FIX
-  1. Open /home/ahmed/project/src/.gitignore and look at line 1.
+  1. Open /tmp/demo2/src/.gitignore and look at line 1.
   2. If the file should be tracked: git add -f src/sub/notes.tmp (bypasses the ignore rule)
   3. Or change that rule, then: git add src/sub/notes.tmp
 
 PROOF
-  /home/ahmed/project/src/.gitignore:1: *.tmp
+  /tmp/demo2/src/.gitignore:1: *.tmp
 ```
+
+_Captured in a throwaway repository created with `git init`, a root `.gitignore` containing `build/` and `*.log`, and `src/.gitignore` containing `*.tmp`._
+
 
 ## Why this exists
 
