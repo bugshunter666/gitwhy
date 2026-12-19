@@ -6,7 +6,7 @@ Explain what git is doing with one path, and why.
 pipx install git+https://github.com/bugshunter666/gitwhy
 ```
 
-A PyPI package is coming; until then install from the repository.
+There is no PyPI package. Install from the repository. The name is unclaimed on PyPI, not ours.
 
 ```
 $ gitwhy src/sub/notes.tmp
