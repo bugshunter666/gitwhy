@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gitwhy"
+version = "0.1.0"
+description = "Explain what git is doing with one path, and why"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Ahmed Ayman" }]
+keywords = ["git", "gitignore", "debugging", "diagnostics", "cli"]
+classifiers = [
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Version Control :: Git",
+]
+
+[project.scripts]
+gitwhy = "gitwhy.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ahmedayman/gitwhy"
+
+[tool.setuptools]
+packages = ["gitwhy"]
