@@ -79,6 +79,8 @@ otherwise be applied.
 Exit codes: `0` git sees the file as expected, `1` a cause was found for it being ignored,
 untracked or hidden, `3` the path does not exist.
 
+Code 2 is not used by this tool. A usage error exits 3, because the parser's default of 2 would otherwise be indistinguishable from a real result.
+
 `--json` returns `code`, `cause`, `fix`, `proof`, `path`, `repo` and `confidence`.
 
 ## What it checks, in order
