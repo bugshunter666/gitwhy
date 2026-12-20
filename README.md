@@ -1,5 +1,7 @@
 # gitwhy
 
+[![test](https://github.com/bugshunter666/gitwhy/actions/workflows/test.yml/badge.svg)](https://github.com/bugshunter666/gitwhy/actions/workflows/test.yml)
+
 Explain what git is doing with one path, and why.
 
 ```
