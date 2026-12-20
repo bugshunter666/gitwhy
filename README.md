@@ -116,7 +116,7 @@ Code 2 is not used by this tool. A usage error exits 3, because the parser's def
 ## Development
 
 ```
-git clone https://github.com/ahmedayman/gitwhy
+git clone https://github.com/bugshunter666/gitwhy
 cd gitwhy
 python3 -m unittest discover -s tests
 ```
