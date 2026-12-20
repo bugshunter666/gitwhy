@@ -12,7 +12,7 @@ There is no PyPI package. The repository and its release are the only source; th
 unclaimed on PyPI, not ours.
 
 ```
-gitwhy 0.1.0
+gitwhy 0.1.1
   src/sub/notes.tmp  repo /tmp/demo2
 
 CAUSE
