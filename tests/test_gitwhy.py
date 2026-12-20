@@ -172,3 +172,154 @@ class ExitCodeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Origins(unittest.TestCase):
+    """Which ignore file decided it, and the pattern rules that decide matches.
+
+    Mutation testing found these unguarded: the suites checked that a path was
+    ignored, never which file won when a global ignore file and a repository
+    exclude file both existed, and never the pattern forms that must not match.
+    """
+
+    def setUp(self):
+        self.repo = Repo()
+        self.home = tempfile.mkdtemp(prefix="gitwhy-home-")
+        self.global_ignore = os.path.join(self.home, "ignore")
+        write(self.global_ignore, "*.log\n")
+        self.config = os.path.join(self.home, "gitconfig")
+        write(self.config, f"[core]\n\texcludesFile = {self.global_ignore}\n")
+        self.saved = os.environ.get("GIT_CONFIG_GLOBAL")
+        os.environ["GIT_CONFIG_GLOBAL"] = self.config
+
+    def tearDown(self):
+        if self.saved is None:
+            os.environ.pop("GIT_CONFIG_GLOBAL", None)
+        else:
+            os.environ["GIT_CONFIG_GLOBAL"] = self.saved
+        self.repo.cleanup()
+        shutil.rmtree(self.home, ignore_errors=True)
+
+    def test_a_global_ignore_file_is_named_as_the_origin(self):
+        from gitwhy.checks import rule_origin
+        self.assertEqual(rule_origin(self.repo.dir, self.global_ignore), "global gitignore")
+
+    def test_an_expanduser_path_still_matches_the_global_file(self):
+        from gitwhy.checks import rule_origin
+        with open(self.config, "w", encoding="utf-8") as fh:
+            fh.write("[core]\n\texcludesFile = ~/ignore\n")
+        saved = os.environ.get("HOME")
+        os.environ["HOME"] = self.home
+        try:
+            self.assertEqual(rule_origin(self.repo.dir, self.global_ignore), "global gitignore")
+        finally:
+            if saved is None:
+                os.environ.pop("HOME", None)
+            else:
+                os.environ["HOME"] = saved
+
+    def test_the_repository_exclude_file_is_named_as_the_origin(self):
+        from gitwhy.checks import rule_origin
+        self.assertEqual(rule_origin(self.repo.dir, ".git/info/exclude"), "repository exclude file")
+
+    def test_a_plain_gitignore_is_the_fallback_origin(self):
+        from gitwhy.checks import rule_origin
+        self.assertEqual(rule_origin(self.repo.dir, ".gitignore"), ".gitignore")
+
+    def test_comment_negation_and_empty_patterns_never_match(self):
+        from gitwhy.checks import _pattern_matches
+        self.assertFalse(_pattern_matches("# comment", "x.txt"))
+        self.assertFalse(_pattern_matches("!keep.txt", "keep.txt"))
+        self.assertFalse(_pattern_matches("", "x.txt"))
+        self.assertFalse(_pattern_matches("   ", "x.txt"))
+        self.assertFalse(_pattern_matches("/", "x.txt"))
+
+    def test_a_trailing_slash_is_stripped_before_matching(self):
+        from gitwhy.checks import _pattern_matches
+        self.assertTrue(_pattern_matches("build/", "build"))
+        self.assertFalse(_pattern_matches("build/", "out.o"))
+
+    def test_an_anchored_pattern_only_matches_from_the_root(self):
+        from gitwhy.checks import _pattern_matches
+        self.assertTrue(_pattern_matches("/top.txt", "top.txt"))
+        self.assertFalse(_pattern_matches("/top.txt", "sub/top.txt"))
+
+    def test_a_bare_name_matches_at_any_depth(self):
+        from gitwhy.checks import _pattern_matches
+        self.assertTrue(_pattern_matches("*.log", "deep/nested/a.log"))
+
+    def test_the_matching_rule_is_reported_with_its_real_line_number(self):
+        from gitwhy.checks import find_ignoring_rule
+        write(self.repo.path(".gitignore"), "first\n*.log\nlast\n")
+        number, text = find_ignoring_rule(self.repo.dir, ".gitignore", "a.log")
+        self.assertEqual((number, text), ("2", "*.log"))
+
+    def test_the_last_matching_rule_wins(self):
+        from gitwhy.checks import find_ignoring_rule
+        write(self.repo.path(".gitignore"), "*.log\n!keep.log\n*.log\n")
+        number, text = find_ignoring_rule(self.repo.dir, ".gitignore", "a.log")
+        self.assertEqual((number, text), ("3", "*.log"))
+
+
+class RepositoryShapes(unittest.TestCase):
+    def setUp(self):
+        self.repo = Repo()
+
+    def tearDown(self):
+        self.repo.cleanup()
+
+    def test_a_nested_repository_is_found(self):
+        from gitwhy.checks import nested_repo
+        inner = self.repo.path("inner")
+        os.makedirs(inner, exist_ok=True)
+        git(inner, "init", "-q")
+        self.assertEqual(nested_repo(self.repo.dir, "inner/file.txt"), "inner")
+
+    def test_a_plain_directory_has_no_nested_repository(self):
+        from gitwhy.checks import nested_repo
+        os.makedirs(self.repo.path("plain"), exist_ok=True)
+        self.assertIsNone(nested_repo(self.repo.dir, "plain/file.txt"))
+
+    def test_the_root_itself_is_not_reported_as_nested(self):
+        from gitwhy.checks import nested_repo
+        self.assertIsNone(nested_repo(self.repo.dir, "tracked.txt"))
+
+    def test_sparse_checkout_is_none_when_it_is_off(self):
+        from gitwhy.checks import sparse_checkout
+        self.assertIsNone(sparse_checkout(self.repo.dir))
+
+    def test_sparse_checkout_is_none_outside_a_repository(self):
+        from gitwhy.checks import sparse_checkout
+        outside = tempfile.mkdtemp(prefix="gitwhy-plain-")
+        try:
+            self.assertIsNone(sparse_checkout(outside))
+        finally:
+            shutil.rmtree(outside, ignore_errors=True)
+
+    def test_sparse_checkout_lists_the_paths_when_it_is_on(self):
+        from gitwhy.checks import sparse_checkout
+        git(self.repo.dir, "sparse-checkout", "set", "--cone", ".")
+        listed = sparse_checkout(self.repo.dir)
+        self.assertIsInstance(listed, list)
+
+    def test_the_exact_name_is_not_a_case_variant(self):
+        from gitwhy.checks import case_variant
+        self.assertIsNone(case_variant(self.repo.dir, "tracked.txt"))
+
+    def test_an_untracked_name_is_not_a_case_variant(self):
+        from gitwhy.checks import case_variant
+        self.assertIsNone(case_variant(self.repo.dir, "not-here.txt"))
+
+
+class ConfidenceOutput(unittest.TestCase):
+    def test_high_confidence_prints_no_confidence_line(self):
+        from gitwhy.checks import Finding
+        from gitwhy.cli import render
+        finding = Finding(code="x", cause="because", confidence="high")
+        self.assertNotIn("Confidence:", render("a.txt", "/repo", finding))
+
+    def test_low_confidence_prints_it(self):
+        from gitwhy.checks import Finding
+        from gitwhy.cli import render
+        finding = Finding(code="x", cause="because", confidence="low")
+        self.assertIn("Confidence: low", render("a.txt", "/repo", finding))
