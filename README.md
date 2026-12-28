@@ -5,11 +5,8 @@
 Explain what git is doing with one path, and why.
 
 ```
-pipx install git+https://github.com/bugshunter666/gitwhy
+pipx install gitwhy
 ```
-
-There is no PyPI package. The repository and its release are the only source; the name is
-unclaimed on PyPI, not ours.
 
 ```
 gitwhy 0.1.1
@@ -53,13 +50,13 @@ file and the line number, so the next step is opening that file rather than gues
 ## Install
 
 ```
-pipx install git+https://github.com/bugshunter666/gitwhy
+pipx install gitwhy
 ```
 
 or:
 
 ```
-python3 -m pip install --user git+https://github.com/bugshunter666/gitwhy
+python3 -m pip install --user gitwhy
 ```
 
 Written for Python 3.8 or newer (run here on 3.10), and needs git on your PATH.
