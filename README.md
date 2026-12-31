@@ -1,11 +1,11 @@
-# gitwhy
+# gitignore-why
 
 [![test](https://github.com/bugshunter666/gitwhy/actions/workflows/test.yml/badge.svg)](https://github.com/bugshunter666/gitwhy/actions/workflows/test.yml)
 
-Explain what git is doing with one path, and why.
+Answers one question: why is this file not showing up in git. It names the rule or the setting that hides it, and the command that undoes it.
 
 ```
-pipx install gitwhy
+pipx install gitignore-why
 ```
 
 ```
@@ -50,7 +50,7 @@ file and the line number, so the next step is opening that file rather than gues
 ## Install
 
 ```
-pipx install gitwhy
+pipx install gitignore-why
 ```
 
 or:
