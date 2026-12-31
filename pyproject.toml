@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gitignore-why"
-version = "0.2.0"
+version = "0.2.1"
 description = "Why a file is not showing up in git: the rule or setting hiding it, and the command that undoes it"
 readme = "README.md"
 requires-python = ">=3.8"
